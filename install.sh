@@ -146,7 +146,13 @@ if [ "$ARCH_BASED" = 1 ]; then
     say "+ $SUDO pacman -U $*"
   else
     cd "$TMP"
-    $SUDO pacman -U "$@"
+    # Under `curl | sh` stdin is the script: pacman's questions (replace tspmo-git?) must
+    # come from the keyboard, or they silently default to No.
+    if [ ! -t 0 ] && [ -r /dev/tty ]; then
+      $SUDO pacman -U "$@" </dev/tty
+    else
+      $SUDO pacman -U "$@"
+    fi
   fi
 else
   tb="tspmo-$VER-x86_64-linux.tar.gz"

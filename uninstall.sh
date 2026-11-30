@@ -33,7 +33,7 @@ if have pacman; then
   if [ -n "$pk" ]; then
     owned_by_pacman=1
     # shellcheck disable=SC2086
-    as_root pacman -R $pk
+    if [ ! -t 0 ] && [ -r /dev/tty ]; then as_root pacman -R $pk </dev/tty; else as_root pacman -R $pk; fi
   fi
 fi
 if [ "$owned_by_pacman" = 0 ]; then
