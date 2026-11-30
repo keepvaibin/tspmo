@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2
+
+### Fixed
+- Switching to Eco live took 45-50 s: the daemon waited for the dGPU to fall asleep before
+  every NVIDIA module, and each unload wakes it for about 20 s. It now waits once, right
+  before `nvidia` (the only unload that can deadlock against a firmware notification):
+  about 23 s.
+
 ## 0.9.1
 
 ### Fixed

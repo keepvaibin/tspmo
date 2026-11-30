@@ -329,13 +329,16 @@ fn power_off(root: &SysRoot, fw_attrs: bool, cancelled: &dyn Fn() -> bool) -> Re
     };
     // Unloading `nvidia` deadlocks against a pending firmware (NVPCF) notification, see
     // `quiet.rs`: unload only while the GPU is suspended, at once when it is, and never wait
-    // on `rmmod` for more than a few seconds.
+    // on `rmmod` for more than a few seconds. Only `nvidia` itself tears down the ACPI notify
+    // handler; the modules on top of it unload straight away. Each unload wakes the GPU and the
+    // driver lets it sleep again only after about 20 s, so waiting before every module (as 0.9.x
+    // did) made a switch take 45-50 s; one wait, right before `nvidia`, makes it about 23 s.
     let mut first = true;
     for m in NVIDIA_MODULES {
         if !root.exists(format!("/sys/module/{m}")) {
             continue;
         }
-        if first || *m == "nvidia" {
+        if *m == "nvidia" {
             if let Err(e) =
                 quiet::wait_quiet(root, &addr, &quiet::Real, &quiet::last_profile_write, cancelled)
             {

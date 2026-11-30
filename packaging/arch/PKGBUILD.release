@@ -7,7 +7,7 @@
 # pkgver is replaced from the tag by CI (sed on the next line).
 pkgbase=tspmo
 pkgname=('tspmo' 'tspmo-hid-asus-dkms')
-pkgver=0.9.1
+pkgver=0.9.2
 pkgrel=1
 pkgdesc="Thermal & System Power Management Optimizer for ASUS and Lenovo laptops"
 arch=('x86_64')

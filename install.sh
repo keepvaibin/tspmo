@@ -93,7 +93,7 @@ if [ -z "$TAG" ]; then
     sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n1) || TAG=
   if [ -z "$TAG" ]; then
     [ "$DRY" = 1 ] || die "could not find the latest release of $REPO"
-    TAG=v0.9.1
+    TAG=v0.9.2
     warn "no release found; --dry-run assumes $TAG"
   fi
 fi
