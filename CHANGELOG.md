@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.1
+
+### Fixed
+- Boot no longer ends in Emergency Mode when the laptop powers on with the dGPU switched off
+  in firmware (Eco / iGPU-only, set from Windows with G-Helper or Armoury Crate, or kept from
+  the last Linux session). CachyOS's DRM awaiter waited 60 s for an NVIDIA driver that cannot
+  load and then started `emergency.target`. A system generator now makes the boot wait only
+  for the iGPU driver; the NVIDIA GPU is picked up whenever its driver loads.
+
 ## 0.9.0
 
 First release. Summarised from the git history, by feature.

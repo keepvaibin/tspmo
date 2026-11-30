@@ -53,6 +53,8 @@ core() {
   put 644 "$S/plymouth-quit-timeout.conf" lib/systemd/system/plymouth-quit.service.d/50-tspmo.conf
   put 644 "$S/user/plasma-kwin-tspmo.conf" lib/systemd/user/plasma-kwin_wayland.service.d/50-tspmo.conf
   put 755 "$S/user-environment-generator" lib/systemd/user-environment-generators/60-tspmo
+  # The boot never waits for the NVIDIA driver (an Eco dGPU at power-on cannot load it).
+  put 755 "$S/drm-awaiter-generator" lib/systemd/system-generators/tspmo-drm-awaiter
   put 755 "$S/system-sleep" lib/systemd/system-sleep/tspmo
 
   put 644 "$src/data/dbus/org.tspmo.Daemon1.conf" share/dbus-1/system.d/org.tspmo.Daemon1.conf

@@ -1,0 +1,41 @@
+#!/bin/sh
+# tspmo: the boot never waits for the NVIDIA driver.
+#
+# CachyOS's drm-module-awaiter makes drm-module-load.target wait 60 s for every GPU driver and
+# then starts emergency.target. When the laptop powers on with the dGPU switched off in
+# firmware (Eco / iGPU-only, set by tspmo, G-Helper or Armoury Crate on Windows), the NVIDIA
+# driver cannot probe, nvidia_drm never loads, and the boot ends in Emergency Mode.
+#
+# The internal panel is driven by the iGPU; KWin picks up the NVIDIA GPU whenever its driver
+# arrives (the same path as a live Eco -> Hybrid switch). So the boot only has to wait for the
+# iGPU. This generator runs the CachyOS generator into a scratch directory and writes the
+# same target, minus the NVIDIA modules, into the early generator directory, which takes
+# precedence over the CachyOS copy. Its module load order (/run/modprobe.d) is kept.
+#
+# Any failure writes nothing, which leaves the CachyOS behaviour unchanged.
+
+early=${2:-}
+cachy=/usr/lib/systemd/system-generators/drm-module-awaiter-generator
+[ -n "$early" ] && [ -x "$cachy" ] || exit 0
+
+tmp=$(mktemp -d /run/tspmo-drm-awaiter.XXXXXX) || exit 0
+trap 'rm -rf "$tmp"' EXIT
+
+"$cachy" "$tmp" "$tmp" "$tmp" >/dev/null 2>&1 || exit 0
+unit=$tmp/drm-module-load.target
+[ -f "$unit" ] || exit 0
+
+# Drop the NVIDIA driver units from After= and Wants=.
+sed -E '/^(After|Wants)=/{
+  s/ ?sys-module-(nvidia_drm|nouveau)\.device//g
+  s/=  */=/
+}' "$unit" >"$tmp/out" || exit 0
+
+# Something left to wait for (an iGPU driver), or no target at all.
+if grep -q '^Wants=.*sys-module-' "$tmp/out"; then
+  install -m644 "$tmp/out" "$early/drm-module-load.target" || exit 0
+else
+  # Only an NVIDIA GPU (no iGPU): nothing tspmo can safely skip; keep CachyOS's unit.
+  exit 0
+fi
+exit 0
